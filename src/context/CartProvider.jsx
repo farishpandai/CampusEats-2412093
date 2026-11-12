@@ -1,15 +1,31 @@
+import { useEffect, useState } from 'react'
 import { CartContext } from './cart-context.js'
 import { useLocalStorage } from '../hooks/useLocalStorage.js'
 import { useAuth } from '../hooks/useAuth.js'
+import { addFavourite, removeFavourite, subscribeToFavourites } from '../services/favourites.js'
 
 export function CartProvider({ children }) {
+  // The cart stays in localStorage; placed orders now live in Firestore (services/orders.js).
   const [cart, setCart] = useLocalStorage('campuseats-cart', [])
-  const [orders, setOrders] = useLocalStorage('campuseats-orders', [])
-  // Digit 3, Week 5: favourites need an account and are saved per user (ce-favs-<uid>).
-  // Guests get an empty list and nothing is saved (key = null).
+
+  // Digit 3, Week 6: favourites live in Firestore at favourites/{uid}, read live.
+  // Guests have no favourites and cannot add any. The stored uid guards against showing
+  // the previous user's list for a moment after switching accounts.
   const { user } = useAuth()
   const canFavorite = Boolean(user)
-  const [favorites, setFavorites] = useLocalStorage(user ? 'ce-favs-' + user.uid : null, [])
+  const uid = user?.uid
+  const [favState, setFavState] = useState({ uid: null, items: [] })
+  const favorites = favState.uid === uid ? favState.items : []
+
+  useEffect(() => {
+    if (!uid) return
+    const unsubscribe = subscribeToFavourites(
+      uid,
+      (items) => setFavState({ uid, items }),
+      (err) => console.error('Could not read favourites:', err.message),
+    )
+    return unsubscribe
+  }, [uid])
 
   const count = cart.reduce((sum, line) => sum + line.qty, 0)
   const total = cart.reduce((sum, line) => sum + line.item.price * line.qty, 0)
@@ -40,37 +56,25 @@ export function CartProvider({ children }) {
     setCart((prev) => prev.filter((line) => line.item.id !== itemId))
   }
 
-  function placeOrder(details) {
-    const newOrder = {
-      id: `order-${Date.now()}`,
-      ...details,
-      items: cart,
-      total,
-      placedAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-    }
-    setOrders((prev) => [newOrder, ...prev])
+  function clearCart() {
     setCart([])
-    return newOrder
   }
 
+  // No setFavorites here: the onSnapshot listener brings the change back by itself.
   function toggleFavorite(itemId) {
-    if (!canFavorite) return
-    setFavorites((prev) =>
-      prev.includes(itemId)
-        ? prev.filter((id) => id !== itemId)
-        : [...prev, itemId]
-    )
+    if (!uid) return
+    const action = favorites.includes(itemId) ? removeFavourite : addFavourite
+    action(uid, itemId).catch((err) => console.error('Could not save favourite:', err.message))
   }
 
   const value = {
     cart,
-    orders,
     count,
     total,
     addToCart,
     changeQty,
     removeFromCart,
-    placeOrder,
+    clearCart,
     favorites,
     canFavorite,
     toggleFavorite,
