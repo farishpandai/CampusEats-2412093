@@ -75,3 +75,15 @@ Add a new section every week, before you tag. Did not use AI? Write "None" under
   - **Rejected:** hard-coding the Firebase config in `firebase.js`; the values stay in `.env.local`, which Git ignores.
 - **One thing the AI got wrong and how I fixed it:**
   - A PowerShell edit rewrote `MenuItemCard.jsx` without UTF-8 encoding and turned the heart characters into `?`. I noticed it in the printed output and rewrote the file with the characters intact.
+
+## Week 6
+- **Tool(s):** Antigravity
+- **What I asked for:**
+  - Move CampusEats from `vendors.json` and localStorage orders to Cloud Firestore following the Week 6 lab sheet: `services/vendors.js` and `services/orders.js`, the `/seed` page, `onSnapshot` hooks (`useVendors`, `useVendor`, `useMyOrders`), placing one order per vendor with a batch, a live status tracker, and change-time / cancel for orders still `Received`.
+  - Move the digit 3 feature (favourites) to `favourites/{uid}` with `arrayUnion` / `arrayRemove`, read live with `onSnapshot`.
+- **What I kept, changed or rejected, and why:**
+  - **Kept:** the lab's services layer so components never import Firebase directly, and sorting the orders in JavaScript instead of adding an index.
+  - **Changed:** `useVendors` no longer calls `setLoading(true)` at the top of the effect (my ESLint setup flags it); `reload()` sets it instead. The favourites page reads menu items with a collection-group query because menus are now subcollections.
+  - **Rejected:** keeping favourites in localStorage once the data lives in Firestore.
+- **One thing the AI got wrong and how I fixed it:**
+  - TO FILL IN: write the real bug you hit while testing this week (and put the same one in REFLECTION.md).

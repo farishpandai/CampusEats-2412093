@@ -11,3 +11,23 @@ A React Fragment (`<>...</>`) groups multiple sibling JSX elements together so a
 
 4. Name one benefit of splitting the UI into small components.
 Splitting the UI into small, focused components makes the code reusable and easier to maintain—for example, `MenuItemCard` and `VendorCard` can be written once and rendered repeatedly for different data items, and bugs or style changes in one part of the page stay isolated to that single component file.
+
+# Week 6
+
+(Answer each question in your own words, 4-8 sentences. These go into the M2 report.)
+
+1. Explain, step by step, what happens from the moment you click Place order until the new order appears on your Orders page. Name the functions in your own code that run, and say why you never call setOrders yourself.
+
+TODO: write your answer here.
+
+2. Why is `orders` a top-level collection, and why does each order copy `vendorName` and each item's name and price instead of storing only IDs?
+
+TODO: write your answer here.
+
+3. Your personal feature: which Firestore path and fields hold its data, and which line of your code reads it? Paste that line.
+
+TODO: write your answer here. (Path: `favourites/{uid}`, field `items`. The read is the `onSnapshot` in `subscribeToFavourites` in `src/services/favourites.js`.)
+
+Bug I hit this week (what happened, the cause, my fix):
+
+TODO: write it here.
