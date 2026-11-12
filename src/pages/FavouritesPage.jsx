@@ -6,7 +6,23 @@ import { useCart } from '../hooks/useCart.js'
 
 function FavouritesPage() {
   const { vendors, loading, error, reload } = useVendors()
-  const { favorites } = useCart()
+  const { favorites, canFavorite } = useCart()
+
+  if (!canFavorite) {
+    return (
+      <section>
+        <h2 className="section-title">My Favourite Items</h2>
+        <div className="card">
+          <p className="muted">Favourites need an account.</p>
+          <p style={{ marginTop: '1rem' }}>
+            <Link to="/login" state={{ from: '/favourites' }} className="btn" style={{ width: 'auto', padding: '0.5rem 1rem' }}>
+              Log in to save favourites
+            </Link>
+          </p>
+        </div>
+      </section>
+    )
+  }
 
   if (loading) return <Loading />
   if (error) return <ErrorMessage message={error} onRetry={reload} />

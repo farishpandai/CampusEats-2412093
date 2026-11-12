@@ -1,10 +1,15 @@
 import { CartContext } from './cart-context.js'
 import { useLocalStorage } from '../hooks/useLocalStorage.js'
+import { useAuth } from '../hooks/useAuth.js'
 
 export function CartProvider({ children }) {
   const [cart, setCart] = useLocalStorage('campuseats-cart', [])
   const [orders, setOrders] = useLocalStorage('campuseats-orders', [])
-  const [favorites, setFavorites] = useLocalStorage('campuseats-favorites', [])
+  // Digit 3, Week 5: favourites need an account and are saved per user (ce-favs-<uid>).
+  // Guests get an empty list and nothing is saved (key = null).
+  const { user } = useAuth()
+  const canFavorite = Boolean(user)
+  const [favorites, setFavorites] = useLocalStorage(user ? 'ce-favs-' + user.uid : null, [])
 
   const count = cart.reduce((sum, line) => sum + line.qty, 0)
   const total = cart.reduce((sum, line) => sum + line.item.price * line.qty, 0)
@@ -49,6 +54,7 @@ export function CartProvider({ children }) {
   }
 
   function toggleFavorite(itemId) {
+    if (!canFavorite) return
     setFavorites((prev) =>
       prev.includes(itemId)
         ? prev.filter((id) => id !== itemId)
@@ -66,6 +72,7 @@ export function CartProvider({ children }) {
     removeFromCart,
     placeOrder,
     favorites,
+    canFavorite,
     toggleFavorite,
   }
 

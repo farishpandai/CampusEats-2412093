@@ -1,5 +1,7 @@
-// src/Components/MenuItemCard.jsx
-function MenuItemCard({ item, onAdd, isFavorite, onToggleFavorite }) {
+// src/components/MenuItemCard.jsx
+import { Link } from 'react-router'
+
+function MenuItemCard({ item, onAdd, isFavorite, onToggleFavorite, canFavorite }) {
   const initial = item.name ? item.name.charAt(0) : '?'
 
   return (
@@ -7,15 +9,19 @@ function MenuItemCard({ item, onAdd, isFavorite, onToggleFavorite }) {
       <div className="thumb">{initial}</div>
       <span className="category-tag">{item.category}</span>
 
-      {/* Digit 3 personal feature: lifted favorite toggle */}
-      <button
-        type="button"
-        className="fav-btn"
-        onClick={() => onToggleFavorite(item.id)}
-        aria-label="Toggle favourite"
-      >
-        {isFavorite ? '♥' : '♡'}
-      </button>
+      {/* Digit 3 personal feature: favourites need an account */}
+      {canFavorite ? (
+        <button
+          type="button"
+          className="fav-btn"
+          onClick={() => onToggleFavorite(item.id)}
+          aria-label="Toggle favourite"
+        >
+          {isFavorite ? '♥' : '♡'}
+        </button>
+      ) : (
+        <Link to="/login" className="fav-login">Log in to save favourites</Link>
+      )}
 
       <h3>{item.name}</h3>
       <p className="item-description">{item.description}</p>

@@ -146,3 +146,4 @@ body { margin: 0; }
 .auth-page { max-width: 420px; margin: 1rem auto; }
 .btn-outline { background: #fff; color: var(--green); border: 1px solid var(--green); margin-top: 0.5rem; }
 .user-name { font-size: 0.9rem; }
+.fav-login { position: absolute; top: 0.75rem; right: 0.75rem; font-size: 0.7rem; color: var(--green); text-decoration: underline; max-width: 90px; text-align: right; }
