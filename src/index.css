@@ -141,3 +141,8 @@ body { margin: 0; }
 .error { border-left: 4px solid #b3261e; }
 .fav-toggle-btn { margin-bottom: 1rem; padding: 0.4rem 0.8rem; border-radius: 6px; cursor: pointer; border: 1px solid #c5cbd3; background: #f0f0f0; }
 .fav-toggle-btn.active { background: #fee2e2; border-color: #ef4444; color: #b91c1c; font-weight: 600; }
+
+/* Week 5 additions */
+.auth-page { max-width: 420px; margin: 1rem auto; }
+.btn-outline { background: #fff; color: var(--green); border: 1px solid var(--green); margin-top: 0.5rem; }
+.user-name { font-size: 0.9rem; }
