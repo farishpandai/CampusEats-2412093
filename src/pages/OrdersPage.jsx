@@ -1,10 +1,16 @@
 import { Link } from 'react-router'
-import { useCart } from '../hooks/useCart.js'
+import { useMyOrders } from '../hooks/useMyOrders.js'
+import OrderStatus from '../components/OrderStatus.jsx'
+import OrderActions from '../components/OrderActions.jsx'
+import { Loading, ErrorMessage } from '../components/Status.jsx'
 
 function OrdersPage() {
-  const { orders } = useCart()
+  const { orders, loading, error } = useMyOrders()
 
-  if (!orders || orders.length === 0) {
+  if (loading) return <Loading />
+  if (error) return <ErrorMessage message={error} onRetry={() => window.location.reload()} />
+
+  if (orders.length === 0) {
     return (
       <section>
         <h2 className="section-title">My Orders</h2>
@@ -21,31 +27,18 @@ function OrdersPage() {
   return (
     <section>
       <h2 className="section-title">My Orders</h2>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+      <ul className="order-list">
         {orders.map((order) => (
-          <article key={order.id} className="card">
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid #e4e7eb', paddingBottom: '0.5rem', marginBottom: '0.75rem' }}>
-              <div>
-                <h3>Order for {order.name}</h3>
-                <p className="muted">
-                  Mahallah {order.mahallah} &middot; Pickup at <strong>{order.pickupTime}</strong>
-                </p>
-              </div>
-              <span className="status open">Placed</span>
-            </div>
-            <ul className="cart-list">
-              {order.items?.map((line) => (
-                <li key={line.item.id} className="cart-line" style={{ gridTemplateColumns: '1fr auto auto' }}>
-                  <span className="cart-name">{line.item.name}</span>
-                  <span className="muted">&times; {line.qty}</span>
-                  <span className="line-total">RM {(line.item.price * line.qty).toFixed(2)}</span>
-                </li>
-              ))}
-            </ul>
-            <p className="cart-total">Total: RM {Number(order.total).toFixed(2)}</p>
-          </article>
+          <li key={order.id} className="card">
+            <p className="cart-name">{order.vendorName} &middot; pickup {order.pickupTime}</p>
+            <p className="muted">{order.items.map((i) => `${i.qty}× ${i.name}`).join(', ')}</p>
+            <p className="muted">Placed {order.createdAt ? order.createdAt.toDate().toLocaleString('en-MY') : 'just now'}</p>
+            <p className="price">RM {order.total.toFixed(2)}</p>
+            <OrderStatus status={order.status} />
+            {order.status === 'Received' && <OrderActions order={order} />}
+          </li>
         ))}
-      </div>
+      </ul>
     </section>
   )
 }
