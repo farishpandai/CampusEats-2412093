@@ -63,3 +63,15 @@ Add a new section every week, before you tag. Did not use AI? Write "None" under
     - Rejected importing from `react-router-dom` because React Router v8 consolidates all exports (`BrowserRouter`, `Routes`, `Route`, `NavLink`, `Link`, `Outlet`, `useParams`, `useNavigate`) directly under `react-router`.
 - **One thing the AI got wrong and how I fixed it:**
   - Older examples suggested putting `createContext` and `CartProvider` in the same file, which triggers an ESLint `react-refresh/only-export-components` warning in Vite. I fixed this by splitting the context creation into `src/context/cart-context.js`, the provider component into `src/context/CartProvider.jsx`, and the consumer hook into `src/hooks/useCart.js` as specified in Lab 4.
+
+## Week 5
+- **Tool(s):** Antigravity
+- **What I asked for:**
+  - Set up Firebase in CampusEats following the Week 5 lab sheet: `firebase.js` reading the config from `.env.local`, `AuthProvider`, `useAuth`, friendly auth error messages, `LoginPage`, `RegisterPage` and `ProtectedRoute` around `/cart` and `/orders`.
+  - Make the digit 3 feature (favourites) need an account and save per user under `ce-favs-<uid>`.
+- **What I kept, changed or rejected, and why:**
+  - **Kept:** the lab's structure (`auth-context.js`, `AuthProvider.jsx`, `useAuth.js`) so it mirrors the Week 4 cart context, and `onAuthStateChanged` with an unsubscribe cleanup.
+  - **Changed:** `useLocalStorage` now takes a key that can change and a `null` key meaning "do not save", so a guest saves nothing and user B does not see user A's favourites.
+  - **Rejected:** hard-coding the Firebase config in `firebase.js`; the values stay in `.env.local`, which Git ignores.
+- **One thing the AI got wrong and how I fixed it:**
+  - A PowerShell edit rewrote `MenuItemCard.jsx` without UTF-8 encoding and turned the heart characters into `?`. I noticed it in the printed output and rewrote the file with the characters intact.
