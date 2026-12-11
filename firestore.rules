@@ -62,5 +62,10 @@ service cloud.firestore {
         && resource.data.studentUid == request.auth.uid
         && resource.data.status == 'Received';
     }
+
+    // Digit 3 personal feature: only the owning user can read or write their favourites
+    match /favourites/{uid} {
+      allow read, write: if isUser(uid);
+    }
   }
 }
