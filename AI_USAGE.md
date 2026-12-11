@@ -86,4 +86,4 @@ Add a new section every week, before you tag. Did not use AI? Write "None" under
   - **Changed:** `useVendors` no longer calls `setLoading(true)` at the top of the effect (my ESLint setup flags it); `reload()` sets it instead. The favourites page reads menu items with a collection-group query because menus are now subcollections.
   - **Rejected:** keeping favourites in localStorage once the data lives in Firestore.
 - **One thing the AI got wrong and how I fixed it:**
-  - TO FILL IN: write the real bug you hit while testing this week (and put the same one in REFLECTION.md).
+  - The lab-sheet `useVendors` snippet suggested calling `setLoading(true)` and `setError(null)` synchronously at the top of `useEffect`, which triggered the ESLint `react-hooks/set-state-in-effect` error; I kept `loading` initialized to `true` and moved the state reset into `reload()` before incrementing `reloadKey`. Also, when testing against Firebase, the Vendors page initially showed `Missing or insufficient permissions.` because the 30-day Firestore test-mode rules had expired, which I resolved in Firebase Console -> Firestore -> Rules before seeding via `/seed`.

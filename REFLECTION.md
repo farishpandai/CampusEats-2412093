@@ -14,20 +14,21 @@ Splitting the UI into small, focused components makes the code reusable and easi
 
 # Week 6
 
-(Answer each question in your own words, 4-8 sentences. These go into the M2 report.)
-
 1. Explain, step by step, what happens from the moment you click Place order until the new order appears on your Orders page. Name the functions in your own code that run, and say why you never call setOrders yourself.
 
-TODO: write your answer here.
+When you click Place order, `handleSubmit` in `src/components/CheckoutForm.jsx` validates the inputs and calls `onPlaceOrder(values)`, which runs `handlePlaceOrder(details)` in `src/pages/CartPage.jsx`. That handler calls `placeOrders(user, cart, details)` in `src/services/orders.js`, which groups the cart lines by `vendorId` and uses `writeBatch(db)`, `batch.set(...)`, `serverTimestamp()`, and `await batch.commit()` to write one document per vendor into the `orders` collection. Once the batch succeeds, `CartPage.jsx` calls `clearCart()` from `CartProvider` (`src/context/CartProvider.jsx`) to empty the cart and `navigate('/orders')` to open `OrdersPage` (`src/pages/OrdersPage.jsx`). `OrdersPage` calls `useMyOrders()` (`src/hooks/useMyOrders.js`), whose `useEffect` subscribes via `subscribeToMyOrders(user.uid, ...)` in `src/services/orders.js` using `onSnapshot` on `query(collection(db, 'orders'), where('studentUid', '==', uid))`. We never call `setOrders` manually after placing an order because Firestore's `onSnapshot` listener automatically pushes the new document snapshot into the callback (which calls `setOrders`), keeping Firestore as the single source of truth.
 
 2. Why is `orders` a top-level collection, and why does each order copy `vendorName` and each item's name and price instead of storing only IDs?
 
-TODO: write your answer here.
+Making `orders` a top-level collection lets us query all orders for a student (`where('studentUid', '==', uid)`) or for a vendor (`where('vendorId', '==', vendorId)`) with simple queries instead of needing collection-group queries or duplicating order documents under both users and vendors. Copying `vendorName` and each item's `name` and `price` into the order document lets `OrdersPage` render the full receipt in a single Firestore read without extra lookups to `vendors` and `menu` documents. It also preserves an accurate historical record of what the customer actually paid if a shop later changes a dish's price, renames it, or removes it from the menu.
 
 3. Your personal feature: which Firestore path and fields hold its data, and which line of your code reads it? Paste that line.
 
-TODO: write your answer here. (Path: `favourites/{uid}`, field `items`. The read is the `onSnapshot` in `subscribeToFavourites` in `src/services/favourites.js`.)
+My Digit 3 personal feature stores each user's favourites in Firestore at the document path `favourites/{uid}`, with a single array field named `items` containing the favourited menu item IDs (updated via `addFavourite` and `removeFavourite` using `setDoc(..., { merge: true })` with `arrayUnion` and `arrayRemove`). It is read live by `subscribeToFavourites` in `src/services/favourites.js`:
+```js
+return onSnapshot(doc(db, 'favourites', uid), (snap) => onData(snap.exists() ? (snap.data().items ?? []) : []), onError)
+```
 
 Bug I hit this week (what happened, the cause, my fix):
 
-TODO: write it here.
+When opening the Vendors page after logging in, the app displayed `Could not load menus: Missing or insufficient permissions.` instead of loading the vendors. The cause was that my Firebase project was older than 30 days, so the default Firestore test-mode security rule (`request.time < timestamp.date(...)`) had expired and rejected all client reads and writes. I fixed it in the Firebase Console under Firestore Database -> Rules by updating the `timestamp.date(...)` expiry to a future date (`timestamp.date(2027, 1, 31)`) and publishing the rules, then visited `/seed` to populate the `vendors` collection and `menu` subcollections.
