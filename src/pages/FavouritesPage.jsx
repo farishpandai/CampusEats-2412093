@@ -41,10 +41,14 @@ function FavouritesPage() {
   if (vendorsLoading || menuLoading) return <Loading />
   if (vendorsError || menuError) return <ErrorMessage message={vendorsError || menuError} onRetry={reload} />
 
-  const vendorNames = Object.fromEntries(vendors.map((v) => [v.id, v.name]))
+  const vendorMap = Object.fromEntries(vendors.map((v) => [v.id, v]))
   const favouriteItems = menuItems
     .filter((item) => favorites.includes(item.id))
-    .map((item) => ({ ...item, vendorName: vendorNames[item.vendorId] }))
+    .map((item) => ({
+      ...item,
+      vendorName: vendorMap[item.vendorId]?.name,
+      vendorOwnerUid: vendorMap[item.vendorId]?.ownerUid ?? null,
+    }))
 
   return (
     <section>

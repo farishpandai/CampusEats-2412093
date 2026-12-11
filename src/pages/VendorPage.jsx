@@ -27,8 +27,12 @@ function VendorPage() {
     )
   }
 
-  // Each cart line must know its vendor, so orders can be split per vendor.
-  const items = menu.map((item) => ({ ...item, vendorName: vendor.name }))
+  // Each cart line must know its vendor and owner, so orders can be split and routed per vendor.
+  const items = menu.map((item) => ({
+    ...item,
+    vendorName: vendor.name,
+    vendorOwnerUid: vendor.ownerUid ?? null,
+  }))
   const displayedItems = showFavoritesOnly
     ? items.filter((item) => favorites.includes(item.id))
     : items

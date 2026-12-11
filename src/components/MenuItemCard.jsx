@@ -6,7 +6,9 @@ function MenuItemCard({ item, onAdd, isFavorite, onToggleFavorite, canFavorite }
 
   return (
     <div className="menu-item-card">
-      <div className="thumb">{initial}</div>
+      {item.photoUrl
+        ? <img className="photo" src={item.photoUrl} alt={item.name} />
+        : <div className="thumb">{initial}</div>}
       <span className="category-tag">{item.category}</span>
 
       {/* Digit 3 personal feature: favourites need an account */}
