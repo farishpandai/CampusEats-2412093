@@ -32,3 +32,23 @@ return onSnapshot(doc(db, 'favourites', uid), (snap) => onData(snap.exists() ? (
 Bug I hit this week (what happened, the cause, my fix):
 
 When opening the Vendors page after logging in, the app displayed `Could not load menus: Missing or insufficient permissions.` instead of loading the vendors. The cause was that my Firebase project was older than 30 days, so the default Firestore test-mode security rule (`request.time < timestamp.date(...)`) had expired and rejected all client reads and writes. I fixed it in the Firebase Console under Firestore Database -> Rules by updating the `timestamp.date(...)` expiry to a future date (`timestamp.date(2027, 1, 31)`) and publishing the rules, then visited `/seed` to populate the `vendors` collection and `menu` subcollections.
+
+# Week 7
+
+1. Copy one rule from your `firestore.rules` (the order or the menu rule) and explain it line by line: who is allowed, and which condition stops everyone else.
+
+```
+match /menu/{itemId} {
+  allow read: if true;
+  allow write: if isAdmin() || (signedIn() && vendorOwner(vendorId) == request.auth.uid);
+}
+```
+Line 1 targets every menu document under `vendors/{vendorId}/menu/{itemId}`. Line 2 (`allow read: if true;`) allows anyone—including guests who have not logged in—to read menu items while browsing shops. Line 3 controls `create`, `update`, and `delete` via `allow write`: it permits the write only if `isAdmin()` is true (the signed-in user's `users/{uid}` document has `role == 'admin'`) or if the caller is signed in (`signedIn()`) and `vendorOwner(vendorId) == request.auth.uid` (meaning the parent vendor document's `ownerUid` matches the caller's UID). Anyone else—such as a student or another vendor whose UID does not match `ownerUid`—fails both checks and is rejected with `permission-denied`.
+
+2. For `users`, `vendors`, `menu` and `orders`: who can read and who can write each one, according to your rules?
+
+For `users/{uid}`, only that user or an admin can read; a signed-in user can create their own doc only with `role == 'student'`, can update their own doc only without changing `role`, and only an admin can change roles or delete. For `vendors/{vendorId}`, everyone can read approved shops while admins and the shop's `ownerUid` can also read unapproved ones; signed-in users can create an unapproved application for themselves (`approved == false`), owners can update their own shop without changing `approved` or `ownerUid`, and only admins can approve/delete or bypass those locks. For `menu/{itemId}` (plus the `/{path=**}/menu/{itemId}` collection-group match), anyone can read, and only an admin or the parent vendor's `ownerUid` can write. For `orders/{orderId}`, only the student (`studentUid`), the vendor owner (`vendorOwnerUid`), or an admin can read; a student can create an order for themselves with `status == 'Received'` and matching `vendorOwnerUid`, the vendor owner can update only `status`, and the student can update only `pickupTime` or delete the order while `status == 'Received'`.
+
+3. Why is hiding the vendor buttons in React not enough to stop a student changing a menu price? What actually stops it?
+
+Hiding buttons or wrapping routes with `RoleRoute` in React only hides UI elements in the browser, which anyone can bypass by opening the browser developer console (F12) and calling Firestore SDK methods like `updateDoc` directly using the app's public Firebase config. Client-side code runs on the user's own machine, so the user controls it and can modify or skip any React check. What actually stops unauthorized changes is `firestore.rules` running on Google's Firestore servers, which checks `request.auth.uid` and `vendorOwner(vendorId)` on every incoming read and write request before allowing it.

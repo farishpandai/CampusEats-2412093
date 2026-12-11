@@ -87,3 +87,15 @@ Add a new section every week, before you tag. Did not use AI? Write "None" under
   - **Rejected:** keeping favourites in localStorage once the data lives in Firestore.
 - **One thing the AI got wrong and how I fixed it:**
   - The lab-sheet `useVendors` snippet suggested calling `setLoading(true)` and `setError(null)` synchronously at the top of `useEffect`, which triggered the ESLint `react-hooks/set-state-in-effect` error; I kept `loading` initialized to `true` and moved the state reset into `reload()` before incrementing `reloadKey`. Also, when testing against Firebase, the Vendors page initially showed `Missing or insufficient permissions.` because the 30-day Firestore test-mode rules had expired, which I resolved in Firebase Console -> Firestore -> Rules before seeding via `/seed`.
+
+## Week 7
+- **Tool(s):** Antigravity
+- **What I asked for:**
+  - Add user profiles and roles (`users/{uid}`) in `src/services/users.js` and `AuthProvider.jsx`, a generic `useSubscription` hook, `RoleRoute`, role links in `Header.jsx`, `/become-vendor`, `/admin` approval, and `/dashboard` (`VendorOrders` + `MenuManager` with optional `photoUrl` link).
+  - Write `firestore.rules` locking down `users`, `vendors`, `menu`, `orders`, and `favourites/{uid}` (Digit 3 personal feature).
+- **What I kept, changed or rejected, and why:**
+  - **Kept:** `useSubscription` as a single subscription hook, `approveVendor` batching vendor approval + user role promotion atomically, and optional menu photos as URL links rather than Cloud Storage uploads.
+  - **Changed:** Implemented `useSubscription` using a serialized `depsKey` in state instead of calling `setLoading(true)` synchronously in `useEffect` and spreading `deps` directly in the dependency array, keeping ESLint `react-hooks/set-state-in-effect` and `exhaustive-deps` clean. Added a `match /{path=**}/menu/{itemId}` rule in `firestore.rules` so the `collectionGroup('menu')` query on `FavouritesPage.jsx` continues to work once test mode is replaced. Also fixed the lab snippet's `vendorID` casing typo in `MenuManager.jsx` (`vendorId`).
+  - **Rejected:** Putting `photoUrl` file uploads on Firebase Cloud Storage (requires the paid Blaze plan).
+- **One thing the AI got wrong and how I fixed it:**
+  - The lab-sheet `useSubscription` starter called `setLoading(true)` directly inside `useEffect` and passed a dynamic `deps` array to `useEffect`, which violates React Hooks lint rules, and `MenuManager.jsx` in the sheet had a `vendorID` capitalization typo. I caught both during implementation and lint checks, using a derived `depsKey` check in `useSubscription` and fixing `vendorId`.
