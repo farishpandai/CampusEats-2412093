@@ -3,6 +3,7 @@ import { CartContext } from './cart-context.js'
 import { useLocalStorage } from '../hooks/useLocalStorage.js'
 import { useAuth } from '../hooks/useAuth.js'
 import { addFavourite, removeFavourite, subscribeToFavourites } from '../services/favourites.js'
+import { toggleFavourite } from '../features.js'
 
 const EMPTY_LIST = []
 
@@ -62,7 +63,8 @@ export function CartProvider({ children }) {
   // No setFavorites here: the onSnapshot listener brings the change back by itself.
   const toggleFavorite = useCallback((itemId) => {
     if (!uid) return
-    const action = favorites.includes(itemId) ? removeFavourite : addFavourite
+    const next = toggleFavourite(favorites, itemId)
+    const action = next.includes(itemId) ? addFavourite : removeFavourite
     action(uid, itemId).catch((err) => console.error('Could not save favourite:', err.message))
   }, [uid, favorites])
 
