@@ -17,6 +17,11 @@
       "name": "My orders",
       "short_name": "Orders",
       "url": "/orders"
+    },
+    {
+      "name": "My favourites",
+      "short_name": "Favourites",
+      "url": "/favourites"
     }
   ]
 }
