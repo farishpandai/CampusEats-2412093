@@ -52,3 +52,20 @@ For `users/{uid}`, only that user or an admin can read; a signed-in user can cre
 3. Why is hiding the vendor buttons in React not enough to stop a student changing a menu price? What actually stops it?
 
 Hiding buttons or wrapping routes with `RoleRoute` in React only hides UI elements in the browser, which anyone can bypass by opening the browser developer console (F12) and calling Firestore SDK methods like `updateDoc` directly using the app's public Firebase config. Client-side code runs on the user's own machine, so the user controls it and can modify or skip any React check. What actually stops unauthorized changes is `firestore.rules` running on Google's Firestore servers, which checks `request.auth.uid` and `vendorOwner(vendorId)` on every incoming read and write request before allowing it.
+
+# Week 8
+
+1. List your tests (at least 3). For each: what it checks, and what bug it would catch.
+
+- `src/__tests__/validation.test.js` (`validateCheckout`): checks that a complete valid order returns `{}`, missing fields return keys `['name', 'mahallah', 'pickupTime']`, and out-of-hours times (`'23:15'`) return an error matching `/between/`. This catches regressions if someone relaxes the 3-character name check, drops a required field check, or edits the `07:00`–`22:00` pickup-hour bounds.
+- `src/__tests__/MenuItemCard.test.jsx` (`MenuItemCard`): checks that the dish name and two-decimal price (`RM 7.50`) render, clicking `Add to cart` calls `onAdd(item)`, and setting `available: false` renders a disabled `Sold out` button. This catches accidental breaking changes to price formatting, click handlers, or sold-out guards.
+- `src/__tests__/ProtectedRoute.test.jsx` (`ProtectedRoute` with mocked `useAuth`): checks that guests (`user: null`) are redirected to `/login` while signed-in users (`user: { uid: 'u1' }`) reach `/orders`. This catches broken route guards that would either expose protected pages to guests or trap signed-in users in a login loop.
+- `src/__tests__/features.test.js` (`toggleFavourite` — Digit 3 personal feature): checks adding an item without mutating the original array, removing an already-favourited item, toggling twice back to the original list, and adding to an empty list. This catches direct state mutations or toggle logic bugs where tapping the heart fails to add or un-favourite cleanly.
+
+2. Your deployment: the steps you ran, your live URL, and one problem you hit (e.g. 404 on refresh) with its fix.
+
+I configured Firebase Hosting in `firebase.json` (`"public": "dist"`, `"rewrites": [{ "source": "**", "destination": "/index.html" }]`, and `"firestore": { "rules": "firestore.rules" }`) and `.firebaserc` pointing to `campuseats-2412093`, ran `npm run build` to bundle the lazy-loaded chunks into `dist/`, and deployed with `firebase deploy --project campuseats-2412093`. The live app is at `https://campuseats-2412093.web.app`. When testing a React SPA on static hosting, loading a deep link like `https://campuseats-2412093.web.app/orders` directly returns a 404 unless the host rewrites non-file paths to `index.html`; adding the `"**"` -> `"/index.html"` rewrite in `firebase.json` fixed deep linking so `/orders` and `/vendor/:id` return HTTP 200 and boot the router. Also, deploying inside a restricted environment hit `EPERM` when `firebase-tools` tried to read its global config file, so running the deploy step outside the sandbox was needed to complete the upload.
+
+3. One decision from Weeks 5–8 you would make differently now, and why.
+
+I would extract shared pure logic (like `validateCheckout` in Week 3 and `toggleFavourite` in Week 4) into separate helper modules and write tests from the start instead of keeping validation inline inside components until Week 8. Keeping pure rules inside UI components made them harder to test without mounting full forms and providers, whereas moving them into `src/validation.js` and `src/features.js` kept tests fast and independent of Firebase or React Router.

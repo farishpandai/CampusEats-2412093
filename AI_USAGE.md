@@ -99,3 +99,16 @@ Add a new section every week, before you tag. Did not use AI? Write "None" under
   - **Rejected:** Putting `photoUrl` file uploads on Firebase Cloud Storage (requires the paid Blaze plan).
 - **One thing the AI got wrong and how I fixed it:**
   - The lab-sheet `useSubscription` starter called `setLoading(true)` directly inside `useEffect` and passed a dynamic `deps` array to `useEffect`, which violates React Hooks lint rules, and `MenuManager.jsx` in the sheet had a `vendorID` capitalization typo. I caught both during implementation and lint checks, using a derived `depsKey` check in `useSubscription` and fixing `vendorId`.
+
+## Week 8
+- **Tool(s):** Antigravity
+- **What I asked for:**
+  - Add Week 8 performance optimizations (`React.memo` on `MenuItemCard`, `useCallback` and `useMemo` in `CartProvider` and `VendorPage`, and `React.lazy` + `Suspense` for `DashboardPage`, `AdminPage`, and `SeedPage`).
+  - Set up Vitest + React Testing Library (`vite.config.js`, `src/setupTests.js`), extract `validateCheckout` into `src/validation.js`, and write tests for `validation.js`, `MenuItemCard.jsx`, `ProtectedRoute.jsx`, and the Digit 3 pure `toggleFavourite` helper in `src/features.js`.
+  - Configure `firebase.json` + `.firebaserc` for Firebase Hosting with the SPA rewrite and deploy to `https://campuseats-2412093.web.app`.
+- **What I kept, changed or rejected, and why:**
+  - **Kept:** The lab sheet's split between pure helper tests (`validation.test.js`, `features.test.js`), component tests (`MenuItemCard.test.jsx`), and mocked-auth route tests (`ProtectedRoute.test.jsx`), plus `React.lazy` on `DashboardPage`, `AdminPage`, and `SeedPage`.
+  - **Changed:** Wrapped `setValue` in `useLocalStorage` with `useCallback` and memoized `items` / `displayedItems` in `VendorPage` with `useMemo` so `memo(MenuItemCard)` actually skips re-renders when cart state changes. Guarded the guest `<Link to="/login">` branch in `MenuItemCard.jsx` (`canFavorite === false`) so `MenuItemCard.test.jsx` can render cards directly without a Router wrapper.
+  - **Rejected:** Adding `Router` wrappers around every unit test for `MenuItemCard` just to satisfy a guest link when `canFavorite` is omitted.
+- **One thing the AI got wrong and how I fixed it:**
+  - Initial `useLocalStorage` returned a fresh `setValue` function on every render, which meant `useCallback(..., [setCart])` in `CartProvider` would still recreate `addToCart` and bypass `memo(MenuItemCard)`. Also, rendering `<MenuItemCard />` in tests without `canFavorite` would crash on `<Link>` outside a `<MemoryRouter>`. I noticed both during code review, wrapped `setValue` in `useCallback(..., [])`, and checked `canFavorite === false` explicitly before rendering `<Link>`.
