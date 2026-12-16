@@ -1,8 +1,10 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { CartContext } from './cart-context.js'
 import { useLocalStorage } from '../hooks/useLocalStorage.js'
 import { useAuth } from '../hooks/useAuth.js'
 import { addFavourite, removeFavourite, subscribeToFavourites } from '../services/favourites.js'
+
+const EMPTY_LIST = []
 
 export function CartProvider({ children }) {
   // The cart stays in localStorage; placed orders now live in Firestore (services/orders.js).
@@ -14,8 +16,8 @@ export function CartProvider({ children }) {
   const { user } = useAuth()
   const canFavorite = Boolean(user)
   const uid = user?.uid
-  const [favState, setFavState] = useState({ uid: null, items: [] })
-  const favorites = favState.uid === uid ? favState.items : []
+  const [favState, setFavState] = useState({ uid: null, items: EMPTY_LIST })
+  const favorites = favState.uid === uid ? favState.items : EMPTY_LIST
 
   useEffect(() => {
     if (!uid) return
@@ -27,10 +29,7 @@ export function CartProvider({ children }) {
     return unsubscribe
   }, [uid])
 
-  const count = cart.reduce((sum, line) => sum + line.qty, 0)
-  const total = cart.reduce((sum, line) => sum + line.item.price * line.qty, 0)
-
-  function addToCart(item) {
+  const addToCart = useCallback((item) => {
     setCart((prev) => {
       const existing = prev.find((line) => line.item.id === item.id)
       if (existing) {
@@ -40,9 +39,9 @@ export function CartProvider({ children }) {
       }
       return [...prev, { item, qty: 1 }]
     })
-  }
+  }, [setCart])
 
-  function changeQty(itemId, delta) {
+  const changeQty = useCallback((itemId, delta) => {
     setCart((prev) =>
       prev
         .map((line) =>
@@ -50,35 +49,39 @@ export function CartProvider({ children }) {
         )
         .filter((line) => line.qty > 0)
     )
-  }
+  }, [setCart])
 
-  function removeFromCart(itemId) {
+  const removeFromCart = useCallback((itemId) => {
     setCart((prev) => prev.filter((line) => line.item.id !== itemId))
-  }
+  }, [setCart])
 
-  function clearCart() {
+  const clearCart = useCallback(() => {
     setCart([])
-  }
+  }, [setCart])
 
   // No setFavorites here: the onSnapshot listener brings the change back by itself.
-  function toggleFavorite(itemId) {
+  const toggleFavorite = useCallback((itemId) => {
     if (!uid) return
     const action = favorites.includes(itemId) ? removeFavourite : addFavourite
     action(uid, itemId).catch((err) => console.error('Could not save favourite:', err.message))
-  }
+  }, [uid, favorites])
 
-  const value = {
-    cart,
-    count,
-    total,
-    addToCart,
-    changeQty,
-    removeFromCart,
-    clearCart,
-    favorites,
-    canFavorite,
-    toggleFavorite,
-  }
+  const value = useMemo(() => {
+    const count = cart.reduce((sum, line) => sum + line.qty, 0)
+    const total = cart.reduce((sum, line) => sum + line.item.price * line.qty, 0)
+    return {
+      cart,
+      count,
+      total,
+      addToCart,
+      changeQty,
+      removeFromCart,
+      clearCart,
+      favorites,
+      canFavorite,
+      toggleFavorite,
+    }
+  }, [cart, addToCart, changeQty, removeFromCart, clearCart, favorites, canFavorite, toggleFavorite])
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>
 }

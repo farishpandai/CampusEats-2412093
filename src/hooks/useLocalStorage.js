@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 
 function read(key, initialValue) {
   if (!key) return initialValue
@@ -28,12 +28,12 @@ export function useLocalStorage(key, initialValue) {
     }
   }, [key, state])
 
-  function setValue(next) {
+  const setValue = useCallback((next) => {
     setState((prev) => ({
       key: prev.key,
       value: typeof next === 'function' ? next(prev.value) : next,
     }))
-  }
+  }, [])
 
   const value = state.key === key ? state.value : read(key, initialValue)
   return [value, setValue]

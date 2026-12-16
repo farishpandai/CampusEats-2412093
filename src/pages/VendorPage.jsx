@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import MenuList from '../components/MenuList.jsx'
 import { Loading, ErrorMessage } from '../components/Status.jsx'
@@ -10,6 +10,22 @@ function VendorPage() {
   const { vendor, menu, loading, error } = useVendor(id)
   const { favorites } = useCart()
   const [showFavoritesOnly, setShowFavoritesOnly] = useState(false)
+
+  // Each cart line must know its vendor and owner, so orders can be split and routed per vendor.
+  const items = useMemo(() => {
+    if (!vendor) return []
+    return menu.map((item) => ({
+      ...item,
+      vendorName: vendor.name,
+      vendorOwnerUid: vendor.ownerUid ?? null,
+    }))
+  }, [menu, vendor])
+
+  const displayedItems = useMemo(() => (
+    showFavoritesOnly
+      ? items.filter((item) => favorites.includes(item.id))
+      : items
+  ), [items, favorites, showFavoritesOnly])
 
   if (loading) return <Loading />
   if (error) return <ErrorMessage message={error} onRetry={() => window.location.reload()} />
@@ -26,16 +42,6 @@ function VendorPage() {
       </div>
     )
   }
-
-  // Each cart line must know its vendor and owner, so orders can be split and routed per vendor.
-  const items = menu.map((item) => ({
-    ...item,
-    vendorName: vendor.name,
-    vendorOwnerUid: vendor.ownerUid ?? null,
-  }))
-  const displayedItems = showFavoritesOnly
-    ? items.filter((item) => favorites.includes(item.id))
-    : items
 
   return (
     <section>

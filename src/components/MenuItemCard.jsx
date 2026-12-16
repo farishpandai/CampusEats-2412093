@@ -1,4 +1,5 @@
 // src/components/MenuItemCard.jsx
+import { memo } from 'react'
 import { Link } from 'react-router'
 
 function MenuItemCard({ item, onAdd, isFavorite, onToggleFavorite, canFavorite }) {
@@ -12,7 +13,7 @@ function MenuItemCard({ item, onAdd, isFavorite, onToggleFavorite, canFavorite }
       <span className="category-tag">{item.category}</span>
 
       {/* Digit 3 personal feature: favourites need an account */}
-      {canFavorite ? (
+      {canFavorite === true ? (
         <button
           type="button"
           className="fav-btn"
@@ -21,9 +22,9 @@ function MenuItemCard({ item, onAdd, isFavorite, onToggleFavorite, canFavorite }
         >
           {isFavorite ? '♥' : '♡'}
         </button>
-      ) : (
+      ) : canFavorite === false ? (
         <Link to="/login" className="fav-login">Log in to save favourites</Link>
-      )}
+      ) : null}
 
       <h3>{item.name}</h3>
       <p className="item-description">{item.description}</p>
@@ -41,4 +42,4 @@ function MenuItemCard({ item, onAdd, isFavorite, onToggleFavorite, canFavorite }
   )
 }
 
-export default MenuItemCard
+export default memo(MenuItemCard)
