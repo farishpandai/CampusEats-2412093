@@ -112,3 +112,14 @@ Add a new section every week, before you tag. Did not use AI? Write "None" under
   - **Rejected:** Adding `Router` wrappers around every unit test for `MenuItemCard` just to satisfy a guest link when `canFavorite` is omitted.
 - **One thing the AI got wrong and how I fixed it:**
   - Initial `useLocalStorage` returned a fresh `setValue` function on every render, which meant `useCallback(..., [setCart])` in `CartProvider` would still recreate `addToCart` and bypass `memo(MenuItemCard)`. Also, rendering `<MenuItemCard />` in tests without `canFavorite` would crash on `<Link>` outside a `<MemoryRouter>`. I noticed both during code review, wrapped `setValue` in `useCallback(..., [])`, and checked `canFavorite === false` explicitly before rendering `<Link>`.
+
+## Week 9
+- **Tool(s):** Antigravity
+- **What I asked for:**
+  - Turn CampusEats into an installable PWA following the Week 9 lab sheet: extract `CampusEats_Icons.zip` into `public/icons/`, create `public/manifest.webmanifest` (with maskable icon and `My orders` / `My favourites` shortcuts), update `index.html` (theme-color, Apple touch icon, `#root` loading text), add phone wrapping styles in `src/index.css`, write `public/sw.js` + `src/registerSW.js`, add `useInstallPrompt` + the `Install app` button in `Header.jsx`, and configure `/sw.js` `Cache-Control: no-cache` in `firebase.json`.
+- **What I kept, changed or rejected, and why:**
+  - **Kept:** The lab sheet's hand-written service worker lifecycle (`install` caching `SHELL` plus `/assets/...` parsed from built `index.html`, `activate` deleting old caches + `clients.claim()`, and `fetch` ignoring non-GET, cross-origin Firebase calls, and `/__/auth/` while serving network-first for page navigations and cache-first for static assets).
+  - **Changed:** Kept `public/manifest.webmanifest` initially with `"My orders"` and added `"My favourites"` (Digit 3 personal feature) in its own separate commit so Git history separates the personal feature step clearly.
+  - **Rejected:** Installing a PWA plugin like `vite-plugin-pwa` in Week 9; writing `public/sw.js` by hand first as required by the lab so every lifecycle event is clear before switching to Workbox in Week 10.
+- **One thing the AI got wrong and how I fixed it:**
+  - When updating `firebase.json`, it is easy to forget updating the `rewrites` trailing comma when inserting the `headers` block or leaving stale `sw.js` cached by Hosting; I validated `manifest.webmanifest` and `firebase.json` as strict JSON, rebuilt `dist/`, deployed with `Cache-Control: no-cache` on `/sw.js`, and verified the live responses on `https://campuseats-2412093.web.app`.

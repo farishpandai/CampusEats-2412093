@@ -18,6 +18,7 @@
 - **Week 6:** Moved favourites to Cloud Firestore at `favourites/{uid}` (`items` array updated with `arrayUnion` / `arrayRemove` and synced live via `onSnapshot`).
 - **Week 7:** Locked down `favourites/{uid}` in `firestore.rules` (`allow read, write: if isUser(uid);`) and allowed `collectionGroup('menu')` reads for `FavouritesPage`.
 - **Week 8:** Extracted `toggleFavourite` into pure `src/features.js`, wrapped `toggleFavorite` in `useCallback`, and added unit tests in `src/__tests__/features.test.js`.
+- **Week 9:** Added `"My favourites"` manifest shortcut opening `/favourites` in `public/manifest.webmanifest`.
 
 ## Running Locally
 ```bash
